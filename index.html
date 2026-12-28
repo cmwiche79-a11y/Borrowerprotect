@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14253a">
+<title>BorrowerProtect</title>
+<style>
+:root{--navy:#14253a;--blue:#203d5b;--yellow:#ffd230;--bg:#f3f5f8;--white:#fff;--text:#202c3b;--muted:#7b8795;--line:#e5e9ef;--green:#16845a;--red:#c34d4d;--orange:#bd7d20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:var(--navy);color:white;padding:22px 14px;display:flex;flex-direction:column;z-index:10;transition:.2s}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 28px}
+.brand-icon{width:38px;height:38px;background:var(--yellow);color:var(--navy);border-radius:10px;display:grid;place-items:center;font-size:22px;font-weight:bold}
+.brand-name{font-weight:bold;font-size:17px}
+.brand-sub{font-size:9px;color:#aab8c8;letter-spacing:1px;margin-top:4px}
+.nav-label{font-size:10px;color:#8295aa;padding:12px;letter-spacing:1px}
+.nav-item{width:100%;padding:12px;border:0;border-radius:8px;background:none;color:#bdc9d6;text-align:left;font-size:13px;margin:2px 0}
+.nav-item:hover,.nav-item.active{background:#29435f;color:white}
+.nav-item.active{border-left:3px solid var(--yellow)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #30445b;padding-top:12px}
+.main{margin-left:235px;min-height:100vh}
+.topbar{height:64px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.menu-toggle{display:none}
+.content{padding:27px;max-width:1400px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:21px}
+.heading h1{font-size:24px;margin:0 0 6px}.heading p{font-size:12px;color:var(--muted);margin:0}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:bold}
+.primary{background:var(--navy);color:white}.light{background:#edf1f5;color:var(--navy)}
+.danger{background:#fff0f0;color:var(--red)}
+.card{background:white;border:1px solid var(--line);border-radius:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.stat{padding:17px}.stat-label{font-size:10px;color:var(--muted)}
+.stat-value{font-size:22px;font-weight:bold;margin:12px 0 4px}
+.stat-note{font-size:10px;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.orange{color:var(--orange)}
+.columns{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:17px}
+.card-head{padding:17px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+.card-head h3,.section-card h3{font-size:14px;margin:0}
+.card-head p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.card-body{padding:5px 18px 16px}
+.loan-row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.loan-row:last-child{border:0}
+.loan-name{font-size:12px;font-weight:bold}.loan-meta{font-size:10px;color:var(--muted);margin-top:4px}
+.loan-amount{text-align:right;font-size:12px;font-weight:bold}
+.status{display:inline-block;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:bold;margin-top:5px}
+.status.active{background:#e7f5ee;color:var(--green)}
+.status.overdue{background:#fff0f0;color:var(--red)}
+.status.paid{background:#edf1f5;color:#607184}
+.status.upcoming{background:#fff5dc;color:#a87518}
+.attention{padding:12px;margin:9px 0;background:#fff9e8;border:1px solid #f5e5b2;border-radius:8px}
+.attention strong{font-size:11px}.attention p{font-size:10px;color:#7d6a3c;line-height:1.5;margin:5px 0 0}
+.activity{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.activity:last-child{border:0}.activity-text{font-size:11px;line-height:1.5}
+.activity-time{font-size:9px;color:var(--muted);margin-top:4px}
+.section-card{padding:18px;margin-bottom:17px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.search{border:1px solid var(--line);border-radius:8px;padding:9px;font-size:11px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:10px;color:var(--muted);padding:12px;border-bottom:1px solid var(--line)}
+td{font-size:11px;padding:13px 12px;border-bottom:1px solid var(--line)}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;color:var(--muted);font-weight:bold}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dfe5ec;border-radius:8px;padding:10px;font-size:12px}
+.field textarea{min-height:75px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;width:100%;max-width:540px;max-height:90vh;overflow:auto;border-radius:12px;padding:22px}
+.modal-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-title h2{font-size:17px;margin:0}
+.close{border:0;background:#edf1f5;border-radius:7px;padding:7px}
+.notice{font-size:10px;color:var(--muted);line-height:1.6;margin-top:12px}
+.result{background:#f1f4f8;padding:15px;border-radius:9px;margin-top:15px;display:none}
+.result strong{display:block;font-size:21px;margin-top:5px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:white;padding:12px 17px;border-radius:8px;font-size:12px;display:none;z-index:50}
+.toast.show{display:block}
+.inline-action{border:0;background:none;color:var(--blue);font-size:11px;font-weight:bold}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}.menu-toggle{display:block;border:0;background:none;font-size:20px}
+.topbar{padding:0 15px}.content{padding:20px 14px}
+.heading h1{font-size:21px}.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-icon">B</div>
+    <div><div class="brand-name">BorrowerProtect</div><div class="brand-sub">YOUR BORROWING. YOUR CONTROL.</div></div>
+  </div>
+  <div class="nav-label">MY SPACE</div>
+  <button class="nav-item active" data-page="overview">⌂ &nbsp; Overview</button>
+  <button class="nav-item" data-page="loans">▤ &nbsp; My Loans</button>
+  <button class="nav-item" data-page="payments">↗ &nbsp; Payments & Evidence</button>
+  <button class="nav-item" data-page="documents">▧ &nbsp; Documents</button>
+  <button class="nav-item" data-page="communications">☏ &nbsp; Communications</button>
+  <button class="nav-item" data-page="calculator">▦ &nbsp; Loan Calculator</button>
+  <div class="nav-label">MY RECORDS</div>
+  <button class="nav-item" data-page="activity">◷ &nbsp; Activity History</button>
+  <button class="nav-item" data-page="complaints">⚑ &nbsp; Disputes & Complaints</button>
+  <div class="sidebar-bottom">
+    <button class="nav-item" data-page="settings">⚙ &nbsp; Settings</button>
+    <div id="sideName" style="padding:12px;font-size:11px;color:#bdc9d6">My Account</div>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <span style="font-size:12px;color:var(--muted)">BorrowerProtect / <b id="crumb">Overview</b></span>
+  </div>
+  <span style="font-size:11px;color:var(--muted)" id="today"></span>
+</header>
+
+<div class="content">
+<section class="page active" id="page-overview">
+  <div class="heading">
+    <div><h1 id="welcome">Welcome</h1><p>Understand, manage and keep track of your borrowing.</p></div>
+    <button class="btn primary" onclick="openModal('loanModal')">＋ Add a loan</button>
+  </div>
+  <div class="stats">
+    <div class="card stat"><div class="stat-label">TOTAL BORROWED</div><div class="stat-value" id="totalBorrowed">K0.00</div><div class="stat-note">Original loan amounts</div></div>
+    <div class="card stat"><div class="stat-label">OUTSTANDING</div><div class="stat-value" id="outstanding">K0.00</div><div class="stat-note">Recorded remaining balances</div></div>
+    <div class="card stat"><div class="stat-label">TOTAL PAID</div><div class="stat-value green" id="totalPaid">K0.00</div><div class="stat-note">Payments recorded</div></div>
+    <div class="card stat"><div class="stat-label">ACTIVE LOANS</div><div class="stat-value" id="activeLoans">0</div><div class="stat-note">Current borrowing accounts</div></div>
+  </div>
+  <div class="columns">
+    <div class="card">
+      <div class="card-head"><div><h3>My Loans</h3><p>Your borrowing relationships</p></div><button class="btn light" onclick="navigate('loans')">View all</button></div>
+      <div class="card-body" id="overviewLoans"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h3>Attention Required</h3><p>Items needing attention</p></div></div>
+      <div class="card-body" id="attentionList"></div>
+    </div>
+  </div>
+  <div class="columns">
+    <div class="card">
+      <div class="card-head"><div><h3>Upcoming Repayments</h3><p>Recorded repayment dates</p></div></div>
+      <div class="card-body" id="upcomingList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h3>Recent Activity</h3><p>Your latest records</p></div></div>
+      <div class="card-body" id="recentActivity"></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-loans">
+  <div class="heading"><div><h1>My Loans</h1><p>Keep a record of every loan you have taken.</p></div><button class="btn primary" onclick="openModal('loanModal')">＋ Add a loan</button></div>
+  <div class="card section-card">
+    <div class="toolbar"><h3>Loan Register</h3><input class="search" id="loanSearch" placeholder="Search lender..." oninput="renderLoans()"></div>
+    <div class="table-wrap"><table><thead><tr><th>LENDER</th><th>ORIGINAL</th><th>PAID</th><th>BALANCE</th><th>DUE DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="loanTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-payments">
+  <div class="heading"><div><h1>Payments & Evidence</h1><p>Maintain a record of payments made towards your loans.</p></div><button class="btn primary" onclick="openModal('paymentModal')">＋ Record payment</button></div>
+  <div class="card section-card"><h3>Payment Register</h3><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>DATE</th><th>LENDER</th><th>AMOUNT</th><th>REFERENCE</th><th>METHOD</th><th>NOTES</th></tr></thead><tbody id="paymentTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-documents">
+  <div class="heading"><div><h1>Documents</h1><p>Keep track of important loan documents.</p></div><button class="btn primary" onclick="openModal('documentModal')">＋ Add document</button></div>
+  <div class="card section-card"><h3>Document Register</h3><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>DOCUMENT</th><th>LENDER</th><th>TYPE</th><th>DATE</th><th>NOTES</th></tr></thead><tbody id="documentTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-communications">
+  <div class="heading"><div><h1>Communications</h1><p>Maintain a dated record of conversations with lenders.</p></div><button class="btn primary" onclick="openModal('communicationModal')">＋ Add record</button></div>
+  <div class="card section-card"><h3>Communication History</h3><div id="communicationList"></div></div>
+</section>
+
+<section class="page" id="page-calculator">
+  <div class="heading"><div><h1>Loan Calculator</h1><p>Estimate the cost of a loan before accepting an offer.</p></div></div>
+  <div class="card section-card" style="max-width:620px">
+    <h3>Loan Cost Estimator</h3>
+    <div class="form-grid" style="margin-top:16px">
+      <div class="field"><label>Loan amount (K)</label><input type="number" id="calcAmount" value="5000" min="0"></div>
+      <div class="field"><label>Interest rate (%)</label><input type="number" id="calcRate" value="20" min="0" step=".01"></div>
+      <div class="field"><label>Period (months)</label><input type="number" id="calcMonths" value="6" min="1"></div>
+      <div class="field"><label>Additional fees (K)</label><input type="number" id="calcFees" value="0" min="0"></div>
+    </div>
+    <button class="btn primary" style="margin-top:16px" onclick="calculateLoan()">Calculate estimate</button>
+    <div class="result" id="calcResult"><span class="stat-label">ESTIMATED TOTAL REPAYMENT</span><strong id="calcTotal"></strong><div class="notice" id="calcDetails"></div></div>
+    <p class="notice">Illustrative simple-interest estimate. Actual lender terms and calculation methods may differ.</p>
+  </div>
+</section>
+
+<section class="page" id="page-activity">
+  <div class="heading"><div><h1>Activity History</h1><p>A timeline of your recorded actions.</p></div></div>
+  <div class="card section-card" id="activityList"></div>
+</section>
+
+<section class="page" id="page-complaints">
+  <div class="heading"><div><h1>Disputes & Complaints</h1><p>Document questions or disagreements about your loan.</p></div><button class="btn primary" onclick="openModal('complaintModal')">＋ Record an issue</button></div>
+  <div class="card section-card"><h3>Issue Register</h3><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>DATE</th><th>LENDER</th><th>ISSUE</th><th>DESCRIPTION</th><th>STATUS</th></tr></thead><tbody id="complaintTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="heading"><div><h1>Settings</h1><p>Manage your personal profile.</p></div></div>
+  <div class="card section-card" style="max-width:600px">
+    <h3>Personal Profile</h3>
+    <div class="form-grid" style="margin-top:16px">
+      <div class="field full"><label>Full name</label><input id="profileName" placeholder="Your full name"></div>
+      <div class="field"><label>Email</label><input id="profileEmail" type="email" placeholder="Email address"></div>
+      <div class="field"><label>Phone</label><input id="profilePhone" placeholder="Phone number"></div>
+    </div>
+    <div class="form-actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div>
+  </div>
+  <div class="card section-card" style="max-width:600px">
+    <h3>My Records</h3><p class="notice">Export a copy of your records as a JSON file.</p>
+    <button class="btn light" onclick="exportData()">Export records</button>
+    <button class="btn danger" onclick="clearData()">Clear records</button>
+  </div>
+</section>
+<p class="notice">Information displayed is based on entries you have made. Recorded balances are estimates and are not independently verified with lenders.</p>
+</div>
+</main>
+
+<!-- ADD LOAN -->
+<div class="modal" id="loanModal"><div class="modal-box">
+  <div class="modal-title"><h2>Add a Loan</h2><button class="close" onclick="closeModal('loanModal')">✕</button></div>
+  <form id="loanForm"><div class="form-grid">
+    <div class="field full"><label>Lender name *</label><input name="lender" required></div>
+    <div class="field"><label>Loan reference</label><input name="reference"></div>
+    <div class="field"><label>Date borrowed *</label><input type="date" name="date" required></div>
+    <div class="field"><label>Loan amount (K) *</label><input type="number" name="amount" min=".01" step=".01" required></div>
+    <div class="field"><label>Total agreed repayment (K) *</label><input type="number" name="total" min=".01" step=".01" required></div>
+    <div class="field"><label>Next due date</label><input type="date" name="due"></div>
+    <div class="field"><label>Expected instalment (K)</label><input type="number" name="instalment" min="0" step=".01"></div>
+    <div class="field full"><label>Interest and fees</label><input name="terms" placeholder="As stated in the agreement"></div>
+    <div class="field full"><label>Notes</label><textarea name="notes"></textarea></div>
+  </div><div class="form-actions"><button type="button" class="btn light" onclick="closeModal('loanModal')">Cancel</button><button class="btn primary">Save loan</button></div></form>
+</div></div>
+
+<!-- ADD PAYMENT -->
+<div class="modal" id="paymentModal"><div class="modal-box">
+  <div class="modal-title"><h2>Record Payment</h2><button class="close" onclick="closeModal('paymentModal')">✕</button></div>
+  <form id="paymentForm"><div class="form-grid">
+    <div class="field full"><label>Loan *</label><select name="loanId" id="paymentLoan" required></select></div>
+    <div class="field"><label>Payment date *</label><input type="date" name="date" required></div>
+    <div class="field"><label>Amount (K) *</label><input type="number" name="amount" min=".01" step=".01" required></div>
+    <div class="field"><label>Transaction reference</label><input name="reference"></div>
+    <div class="field"><label>Method</label><select name="method"><option>Mobile Money</option><option>Bank Transfer</option><option>Cash</option><option>Other</option></select></div>
+    <div class="field full"><label>Notes</label><textarea name="notes"></textarea></div>
+  </div><div class="form-actions"><button type="button" class="btn light" onclick="closeModal('paymentModal')">Cancel</button><button class="btn primary">Save payment</button></div></form>
+</div></div>
+
+<!-- ADD DOCUMENT -->
+<div class="modal" id="documentModal"><div class="modal-box">
+  <div class="modal-title"><h2>Add Document Record</h2><button class="close" onclick="closeModal('documentModal')">✕</button></div>
+  <form id="documentForm"><div class="form-grid">
+    <div class="field full"><label>Document name *</label><input name="name" required></div>
+    <div class="field"><label>Related loan</label><select name="loanId" id="documentLoan"></select></div>
+    <div class="field"><label>Document type</label><select name="type"><option>Loan Agreement</option><option>Payment Receipt</option><option>Statement</option><option>Correspondence</option><option>Other</option></select></div>
+    <div class="field full"><label>Document date</label><input type="date" name="date"></div>
+    <div class="field full"><label>Notes</label><textarea name="notes"></textarea></div>
+  </div><div class="form-actions"><button type="button" class="btn light" onclick="closeModal('documentModal')">Cancel</button><button class="btn primary">Save record</button></div></form>
+</div></div>
+
+<!-- COMMUNICATION -->
+<div class="modal" id="communicationModal"><div class="modal-box">
+  <div class="modal-title"><h2>Record Communication</h2><button class="close" onclick="closeModal('communicationModal')">✕</button></div>
+  <form id="communicationForm"><div class="form-grid">
+    <div class="field full"><label>Related loan *</label><select name="loanId" id="communicationLoan" required></select></div>
+    <div class="field"><label>Date *</label><input type="date" name="date" required></div>
+    <div class="field"><label>Channel</label><select name="channel"><option>Phone call</option><option>WhatsApp</option><option>SMS</option><option>Email</option><option>In person</option><option>Other</option></select></div>
+    <div class="field full"><label>Subject</label><input name="subject"></div>
+    <div class="field full"><label>Details *</label><textarea name="details" required></textarea></div>
+  </div><div class="form-actions"><button type="button" class="btn light" onclick="closeModal('communicationModal')">Cancel</button><button class="btn primary">Save record</button></div></form>
+</div></div>
+
+<!-- COMPLAINT -->
+<div class="modal" id="complaintModal"><div class="modal-box">
+  <div class="modal-title"><h2>Record an Issue</h2><button class="close" onclick="closeModal('complaintModal')">✕</button></div>
+  <form id="complaintForm"><div class="form-grid">
+    <div class="field full"><label>Related loan *</label><select name="loanId" id="complaintLoan" required></select></div>
+    <div class="field"><label>Date *</label><input type="date" name="date" required></div>
+    <div class="field"><label>Issue category</label><select name="category"><option>Incorrect balance</option><option>Unrecognised payment</option><option>Unexpected fees</option><option>Interest calculation</option><option>Repayment arrangement</option><option>Communication or conduct</option><option>Other</option></select></div>
+    <div class="field full"><label>Description *</label><textarea name="description" required></textarea></div>
+    <div class="field full"><label>Response or action taken</label><textarea name="response"></textarea></div>
+    <div class="field"><label>Status</label><select name="status"><option>Open</option><option>Awaiting response</option><option>Resolved</option></select></div>
+  </div><div class="form-actions"><button type="button" class="btn light" onclick="closeModal('complaintModal')">Cancel</button><button class="btn primary">Save issue</button></div></form>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY="borrowerprotect_v1_local_records";
+const blankData=()=>({profile:{name:"",email:"",phone:""},loans:[],payments:[],documents:[],communications:[],complaints:[],activity:[]});
+let db=loadData();
+
+function loadData(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(!saved)return blankData();
+    const parsed=JSON.parse(saved);
+    return {...blankData(),...parsed,profile:{...blankData().profile,...(parsed.profile||{})}};
+  }catch(e){return blankData()}
+}
+function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function money(n){return "K"+Number(n||0).toLocaleString("en-ZM",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function localDate(){
+  const d=new Date(),offset=d.getTimezoneOffset();
+  return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+}
+function fmtDate(v){
+  if(!v)return "—";
+  const d=new Date(v+"T00:00:00");
+  return isNaN(d)?"—":d.toLocaleDateString("en-ZM",{day:"numeric",month:"short",year:"numeric"});
+}
+function paidFor(loanId){return db.payments.filter(p=>p.loanId===loanId).reduce((s,p)=>s+Number(p.amount),0)}
+function balance(loan){return Math.max(0,Number(loan.total)-paidFor(loan.id))}
+function lenderName(id){return db.loans.find(l=>l.id===id)?.lender||"Unknown loan"}
+function log(message){
+  db.activity.unshift({id:id(),message,date:new Date().toISOString()});
+  db.activity=db.activity.slice(0,100);
+}
+function toast(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2600);
+}
+function statusFor(loan){
+  if(balance(loan)<=0)return ["Paid","paid"];
+  if(loan.due&&loan.due<localDate())return ["Overdue","overdue"];
+  if(loan.due)return ["Upcoming","upcoming"];
+  return ["Active","active"];
+}
+function emptyRow(cols,message="No records yet."){
+  return `<tr><td colspan="${cols}" class="empty">${message}</td></tr>`;
+}
+function activityHTML(item){
+  return `<div class="activity"><div>•</div><div><div class="activity-text">${esc(item.message)}</div><div class="activity-time">${new Date(item.date).toLocaleString()}</div></div></div>`;
+}
+function navigate(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  document.getElementById("page-"+page).classList.add("active");
+  document.getElementById("crumb").textContent=page.charAt(0).toUpperCase()+page.slice(1);
+  document.getElementById("sidebar").classList.remove("open");
+  renderAll();
+}
+document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
+
+function openModal(id){
+  if(["paymentModal","documentModal","communicationModal","complaintModal"].includes(id)&&!db.loans.length){
+    toast("Add a loan first.");return;
+  }
+  refreshLoanOptions();
+  document.getElementById(id).classList.add("show");
+}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
+
+function refreshLoanOptions(){
+  ["paymentLoan","documentLoan","communicationLoan","complaintLoan"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const optional=id==="documentLoan";
+    el.innerHTML=(optional?'<option value="">Not linked to a loan</option>':'<option value="">Select a loan</option>')+
+      db.loans.map(l=>`<option value="${esc(l.id)}">${esc(l.lender)} — ${money(balance(l))} remaining</option>`).join("");
+  });
+}
+
+function renderOverview(){
+  const borrowed=db.loans.reduce((s,l)=>s+Number(l.amount),0);
+  const paid=db.payments.reduce((s,p)=>s+Number(p.amount),0);
+  const outstanding=db.loans.reduce((s,l)=>s+balance(l),0);
+  document.getElementById("totalBorrowed").textContent=money(borrowed);
+  document.getElementById("totalPaid").textContent=money(paid);
+  document.getElementById("outstanding").textContent=money(outstanding);
+  document.getElementById("activeLoans").textContent=db.loans.filter(l=>balance(l)>0).length;
+  document.getElementById("welcome").textContent=db.profile.name?"Welcome, "+db.profile.name.split(" ")[0]:"Welcome";
+  document.getElementById("sideName").textContent=db.profile.name||"My Account";
+
+  document.getElementById("overviewLoans").innerHTML=db.loans.length?
+    db.loans.slice(0,5).map(l=>{
+      const s=statusFor(l);
+      return `<div class="loan-row"><div><div class="loan-name">${esc(l.lender)}</div><div class="loan-meta">Borrowed ${fmtDate(l.date)}</div><span class="status ${s[1]}">${s[0]}</span></div><div class="loan-amount">${money(balance(l))}<div class="loan-meta">Outstanding</div></div></div>`;
+    }).join(""):'<div class="empty">You have not added any loans.</div>';
+
+  const overdue=db.loans.filter(l=>statusFor(l)[0]==="Overdue");
+  const issues=db.complaints.filter(c=>c.status!=="Resolved");
+  let attention="";
+  overdue.forEach(l=>attention+=`<div class="attention"><strong>${esc(l.lender)} — overdue</strong><p>Recorded due date: ${fmtDate(l.due)}. Review your repayment records.</p></div>`);
+  if(issues.length)attention+=`<div class="attention"><strong>${issues.length} unresolved issue(s)</strong><p>Review your dispute and complaint records.</p></div>`;
+  document.getElementById("attentionList").innerHTML=attention||'<div class="empty">No items currently flagged.</div>';
+
+  const upcoming=db.loans.filter(l=>l.due&&balance(l)>0).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
+  document.getElementById("upcomingList").innerHTML=upcoming.length?upcoming.map(l=>`<div class="loan-row"><div><div class="loan-name">${esc(l.lender)}</div><div class="loan-meta">${fmtDate(l.due)}</div></div><div class="loan-amount">${money(l.instalment||balance(l))}</div></div>`).join(""):'<div class="empty">No due dates recorded.</div>';
+  document.getElementById("recentActivity").innerHTML=db.activity.slice(0,5).map(activityHTML).join("")||'<div class="empty">No activity recorded yet.</div>';
+}
+
+function renderLoans(){
+  const q=(document.getElementById("loanSearch")?.value||"").toLowerCase();
+  const rows=db.loans.filter(l=>l.lender.toLowerCase().includes(q));
+  document.getElementById("loanTable").innerHTML=rows.map(l=>{
+    const s=statusFor(l);
+    return `<tr><td><b>${esc(l.lender)}</b><br><small>${esc(l.reference||"")}</small></td><td>${money(l.amount)}</td><td>${money(paidFor(l.id))}</td><td>${money(balance(l))}</td><td>${fmtDate(l.due)}</td><td><span class="status ${s[1]}">${s[0]}</span></td><td><button class="inline-action" onclick="deleteLoan('${l.id}')">Delete</button></td></tr>`;
+  }).join("")||emptyRow(7,"No loans match your search.");
+}
+function renderPayments(){
+  document.getElementById("paymentTable").innerHTML=db.payments.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(lenderName(p.loanId))}</td><td>${money(p.amount)}</td><td>${esc(p.reference||"—")}</td><td>${esc(p.method||"—")}</td><td>${esc(p.notes||"—")}</td></tr>`).join("")||emptyRow(6);
+}
+function renderDocuments(){
+  document.getElementById("documentTable").innerHTML=db.documents.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.loanId?lenderName(d.loanId):"—")}</td><td>${esc(d.type)}</td><td>${fmtDate(d.date)}</td><td>${esc(d.notes||"—")}</td></tr>`).join("")||emptyRow(5);
+}
+function renderCommunications(){
+  document.getElementById("communicationList").innerHTML=db.communications.map(c=>`<div class="activity"><div>☏</div><div><div class="activity-text"><b>${esc(c.subject||c.channel)}</b> — ${esc(lenderName(c.loanId))}</div><div class="activity-text">${esc(c.details)}</div><div class="activity-time">${fmtDate(c.date)} · ${esc(c.channel)}</div></div></div>`).join("")||'<div class="empty">No communications recorded.</div>';
+}
+function renderComplaints(){
+  document.getElementById("complaintTable").innerHTML=db.complaints.map(c=>`<tr><td>${fmtDate(c.date)}</td><td>${esc(lenderName(c.loanId))}</td><td>${esc(c.category)}</td><td>${esc(c.description)}</td><td><span class="status ${c.status==="Resolved"?"paid":"upcoming"}">${esc(c.status)}</span></td></tr>`).join("")||emptyRow(5);
+}
+function renderActivity(){
+  document.getElementById("activityList").innerHTML=db.activity.map(activityHTML).join("")||'<div class="empty">No activity recorded yet.</div>';
+}
+function renderAll(){
+  renderOverview();renderLoans();renderPayments();renderDocuments();
+  renderCommunications();renderComplaints();renderActivity();refreshLoanOptions();
+}
+
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+document.getElementById("loanForm").addEventListener("submit",e=>{
+  e.preventDefault();const d=formData(e.target);
+  if(Number(d.total)<Number(d.amount)){toast("Total repayment cannot be less than the loan amount.");return}
+  db.loans.unshift({...d,id:id(),amount:Number(d.amount),total:Number(d.total),instalment:Number(d.instalment||0)});
+  log("Added a loan from "+d.lender);
+  saveData();e.target.reset();closeModal("loanModal");renderAll();toast("Loan saved.");
+});
+document.getElementById("paymentForm").addEventListener("submit",e=>{
+  e.preventDefault();const d=formData(e.target),loan=db.loans.find(l=>l.id===d.loanId);
+  if(!loan){toast("Select a valid loan.");return}
+  const amount=Number(d.amount);
+  if(amount>balance(loan)+0.001){toast("Payment exceeds the recorded outstanding balance.");return}
+  db.payments.unshift({...d,id:id(),amount});
+  log("Recorded a payment of "+money(amount)+" to "+loan.lender);
+  saveData();e.target.reset();closeModal("paymentModal");renderAll();toast("Payment saved.");
+});
+document.getElementById("documentForm").addEventListener("submit",e=>{
+  e.preventDefault();const d=formData(e.target);
+  db.documents.unshift({...d,id:id()});log("Added document record: "+d.name);
+  saveData();e.target.reset();closeModal("documentModal");renderAll();toast("Document record saved.");
+});
+document.getElementById("communicationForm").addEventListener("submit",e=>{
+  e.preventDefault();const d=formData(e.target);
+  db.communications.unshift({...d,id:id()});log("Added communication record with "+lenderName(d.loanId));
+  saveData();e.target.reset();closeModal("communicationModal");renderAll();toast("Communication saved.");
+});
+document.getElementById("complaintForm").addEventListener("submit",e=>{
+  e.preventDefault();const d=formData(e.target);
+  db.complaints.unshift({...d,id:id()});log("Recorded an issue concerning "+lenderName(d.loanId));
+  saveData();e.target.reset();closeModal("complaintModal");renderAll();toast("Issue saved.");
+});
+
+function deleteLoan(loanId){
+  const loan=db.loans.find(l=>l.id===loanId);
+  if(!loan)return;
+  if(!confirm("Delete this loan and its linked payments, communications and issue records?"))return;
+  db.loans=db.loans.filter(l=>l.id!==loanId);
+  db.payments=db.payments.filter(p=>p.loanId!==loanId);
+  db.communications=db.communications.filter(c=>c.loanId!==loanId);
+  db.complaints=db.complaints.filter(c=>c.loanId!==loanId);
+  log("Deleted loan record for "+loan.lender);
+  saveData();renderAll();toast("Loan deleted.");
+}
+function calculateLoan(){
+  const amount=Number(document.getElementById("calcAmount").value);
+  const rate=Number(document.getElementById("calcRate").value);
+  const months=Number(document.getElementById("calcMonths").value);
+  const fees=Number(document.getElementById("calcFees").value);
+  if(amount<=0||rate<0||months<=0||fees<0||![amount,rate,months,fees].every(Number.isFinite)){
+    toast("Enter valid calculation values.");return;
+  }
+  const interest=amount*(rate/100)*(months/12);
+  const total=amount+interest+fees;
+  document.getElementById("calcTotal").textContent=money(total);
+  document.getElementById("calcDetails").textContent="Estimated interest: "+money(interest)+". Additional fees: "+money(fees)+". Estimated monthly amount if divided equally: "+money(total/months)+".";
+  document.getElementById("calcResult").style.display="block";
+}
+function saveProfile(){
+  db.profile={
+    name:document.getElementById("profileName").value.trim(),
+    email:document.getElementById("profileEmail").value.trim(),
+    phone:document.getElementById("profilePhone").value.trim()
+  };
+  log("Updated personal profile");saveData();renderAll();toast("Profile saved.");
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="borrowerprotect-records.json";
+  a.click();URL.revokeObjectURL(url);toast("Records exported.");
+}
+function clearData(){
+  if(!confirm("This will permanently clear all BorrowerProtect records stored in this browser. Continue?"))return;
+  db=blankData();saveData();renderAll();loadProfile();toast("Records cleared.");
+}
+function loadProfile(){
+  document.getElementById("profileName").value=db.profile.name||"";
+  document.getElementById("profileEmail").value=db.profile.email||"";
+  document.getElementById("profilePhone").value=db.profile.phone||"";
+}
+document.getElementById("today").textContent=new Date().toLocaleDateString("en-ZM",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+loadProfile();renderAll();
+</script>
+</body>
+</html>
